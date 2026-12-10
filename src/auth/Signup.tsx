@@ -218,7 +218,7 @@ export default function Signup() {
         <p className="mt-6 text-center text-[14px] text-[#7a7a7a] dark:text-[#cccccc]">
           Already have an account?{" "}
           <Link
-            to={"/Auth/Login"}
+            to={"/"}
             className="rounded-sm font-medium text-[#0066cc] underline decoration-[#0066cc]/30 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:text-[#2997ff] dark:decoration-[#2997ff]/30 dark:focus-visible:outline-[#2997ff]"
           >
             Login Here
