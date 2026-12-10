@@ -11,6 +11,12 @@ const configDB = {
 
 const DBName = process.env.DB_NAME;
 
+const slots = ["morning", "after_breakfast", "after_lunch", "after_dinner"];
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 async function seed() {
   const pool = new Client({ ...configDB, database: "postgres" });
 
@@ -39,7 +45,8 @@ async function seed() {
   try {
     await MyDb.connect();
     console.log(`Connected to ${DBName}`);
-    const createTable = `
+
+    const createUsers = `
       CREATE TABLE IF NOT EXISTS users(
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
@@ -49,10 +56,62 @@ async function seed() {
       )
     `;
 
-    await MyDb.query(createTable);
-    console.log(`Tables created successfully`);
+    const createReadings = `
+      CREATE TABLE IF NOT EXISTS readings(
+        id SERIAL PRIMARY KEY,
+        user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        reading_date DATE NOT NULL,
+        slot VARCHAR(20) NOT NULL CHECK (slot IN ('morning', 'after_breakfast', 'after_lunch', 'after_dinner')),
+        value INT NOT NULL CHECK (value BETWEEN 40 AND 600),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (user_id, reading_date, slot)
+      )
+    `;
+
+    await MyDb.query(createUsers);
+    await MyDb.query(createReadings);
+    console.log("Tables created successfully");
+
+    await MyDb.query(
+      `INSERT INTO users (name, email, password)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO NOTHING`,
+      ["Temp User", "temp@example.com", "temp123"],
+    );
+
+    const userRes = await MyDb.query("SELECT id FROM users WHERE email = $1", [
+      "temp@example.com",
+    ]);
+    const userId = userRes.rows[0].id;
+
+    await MyDb.query("DELETE FROM readings WHERE user_id = $1", [userId]);
+
+    const start = new Date(Date.UTC(2026, 8, 1));
+    const end = new Date(Date.UTC(2026, 9, 15));
+    let count = 0;
+
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      const dateStr = d.toISOString().slice(0, 10);
+
+      for (const slot of slots) {
+        if (Math.random() < 0.2) continue;
+
+        const value = slot === "morning" ? randomBetween(80, 125) : randomBetween(110, 190);
+
+        await MyDb.query(
+          `INSERT INTO readings (user_id, reading_date, slot, value)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT DO NOTHING`,
+          [userId, dateStr, slot, value],
+        );
+        count++;
+      }
+    }
+
+    console.log(`Temp user created (temp@example.com / temp123, id ${userId})`);
+    console.log(`${count} readings added`);
   } catch (error) {
-    console.error("Error connecting to database:", error);
+    console.error("Error seeding database:", error);
   } finally {
     await MyDb.end();
     await pool.end();
