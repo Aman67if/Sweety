@@ -14,39 +14,44 @@ export default function Login() {
     event.preventDefault();
     setStatus("busy");
 
-    const response = await fetch("http://localhost:3000/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: event.target.email.value,
-        password: event.target.password.value,
-      }),
-    });
+    try {
+      const response = await fetch("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: event.target.email.value,
+          password: event.target.password.value,
+        }),
+      });
 
-    console.log(response);
-
-    if (!response.ok) {
       const data = await response.json();
-      setStatus("error");
-      setErrMsg(data.message);
-      passwordRef.current?.focus();
-    } else {
-      window.location.href = "/dashboard";
-      setStatus("idle");
-    }
 
+      if (!response.ok) {
+        setStatus("error");
+        setErrMsg(data.message);
+        passwordRef.current?.focus();
+        return;
+      }
+
+      localStorage.setItem("user", JSON.stringify(data));
+      window.location.href = "/dashboard";
+    } catch {
+      // server is down or the request failed
+      setStatus("error");
+      setErrMsg("Could not reach the server.");
+    }
   };
 
   return (
     <section
       aria-labelledby="login-card-title"
-      className="flex min-h-screen flex-col items-center justify-center bg-neutral-100 px-4 py-16 dark:bg-neutral-950"
+      className="flex min-h-screen flex-col items-center justify-center bg-[#f5f5f7] px-4 py-16 dark:bg-[#000000]"
     >
       <div className="w-full max-w-sm">
-        <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-neutral-950/10 sm:p-8 dark:bg-neutral-900 dark:ring-neutral-800">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-neutral-950 text-white dark:bg-neutral-50 dark:text-neutral-950">
+        <div className="rounded-2xl bg-[#ffffff] p-6 shadow-xs ring-1 ring-[#e0e0e0] sm:p-8 dark:bg-[#272729] dark:ring-[#333333]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-[#0066cc] text-[#ffffff] dark:bg-[#2997ff] dark:text-[#ffffff]">
             <svg
               className="size-5"
               viewBox="0 0 24 24"
@@ -64,11 +69,11 @@ export default function Login() {
           </span>
           <h1
             id="login-card-title"
-            className="mt-6 text-2xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50"
+            className="mt-6 text-[28px] font-semibold tracking-tight text-[#1d1d1f] dark:text-[#ffffff]"
           >
             Sign in to Sweety
           </h1>
-          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-2 text-[14px] text-[#7a7a7a] dark:text-[#cccccc]">
             Welcome back. Enter your details to continue.
           </p>
 
@@ -77,7 +82,7 @@ export default function Login() {
               <div
                 id="login-card-error"
                 role="alert"
-                className="mt-2 flex gap-2.5 rounded-lg bg-red-50 p-3 text-[13px] text-red-700 ring-1 ring-red-600/20 ring-inset dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20"
+                className="mt-2 flex gap-2.5 rounded-lg bg-rose-50 p-3 text-[14px] text-rose-700 ring-1 ring-rose-600/20 ring-inset dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-500/20"
               >
                 <svg
                   className="size-4 shrink-0"
@@ -99,7 +104,7 @@ export default function Login() {
             <div>
               <label
                 htmlFor="login-card-email"
-                className="mt-2 mb-1.5 block text-sm font-medium text-neutral-950 dark:text-neutral-50"
+                className="mt-2 mb-1.5 block text-[14px] font-medium text-[#1d1d1f] dark:text-[#ffffff]"
               >
                 Email
               </label>
@@ -110,20 +115,20 @@ export default function Login() {
                 autoComplete="email"
                 required
                 placeholder="maya@sweety.com"
-                className="block h-10 w-full rounded-lg bg-neutral-100 px-3 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 placeholder:text-neutral-600 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-900 dark:text-neutral-50 dark:outline-neutral-700 dark:placeholder:text-neutral-400 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
+                className="block h-10 w-full rounded-lg bg-[#fafafc] px-3 text-[17px] text-[#1d1d1f] outline-1 -outline-offset-1 outline-[#e0e0e0] placeholder:text-[#7a7a7a] hover:outline-[#d2d2d7] focus:outline-2 focus:-outline-offset-2 focus:outline-[#0071e3] dark:bg-[#2a2a2c] dark:text-[#ffffff] dark:outline-[#333333] dark:placeholder:text-[#cccccc] dark:hover:outline-[#7a7a7a] dark:focus:outline-[#2997ff]"
               />
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-4">
                 <label
                   htmlFor="login-card-password"
-                  className="text-sm font-medium text-neutral-950 dark:text-neutral-50"
+                  className="text-[14px] font-medium text-[#1d1d1f] dark:text-[#ffffff]"
                 >
                   Password
                 </label>
                 <a
                   href="#"
-                  className="rounded-sm text-sm text-neutral-600 transition-colors duration-150 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:text-neutral-400 dark:hover:text-neutral-50 dark:focus-visible:outline-zinc-50"
+                  className="rounded-sm text-[14px] text-[#0066cc] transition-colors duration-150 hover:text-[#0071e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:text-[#2997ff] dark:hover:text-[#2997ff] dark:focus-visible:outline-[#2997ff]"
                 >
                   Forgot password?
                 </a>
@@ -139,7 +144,7 @@ export default function Login() {
                   required
                   aria-invalid={failed ? "true" : undefined}
                   aria-describedby={failed ? "login-card-error" : undefined}
-                  className="block h-10 w-full rounded-lg bg-neutral-100 pr-11 pl-3 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 aria-[invalid=true]:outline-red-600 dark:bg-neutral-900 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50 dark:aria-[invalid=true]:outline-red-500"
+                  className="block h-10 w-full rounded-lg bg-[#fafafc] pr-11 pl-3 text-[17px] text-[#1d1d1f] outline-1 -outline-offset-1 outline-[#e0e0e0] hover:outline-[#d2d2d7] focus:outline-2 focus:-outline-offset-2 focus:outline-[#0071e3] aria-[invalid=true]:outline-rose-500 dark:bg-[#2a2a2c] dark:text-[#ffffff] dark:outline-[#333333] dark:hover:outline-[#7a7a7a] dark:focus:outline-[#2997ff] dark:aria-[invalid=true]:outline-rose-400"
                 />
                 <button
                   type="button"
@@ -148,7 +153,7 @@ export default function Login() {
                   aria-label={shown ? "Hide password" : "Show password"}
                   aria-pressed={shown ? "true" : "false"}
                   aria-controls="login-card-password"
-                  className="group absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-neutral-600 transition-colors duration-150 hover:text-neutral-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zinc-950 dark:text-neutral-400 dark:hover:text-neutral-50 dark:focus-visible:outline-zinc-50"
+                  className="group absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-[#7a7a7a] transition-colors duration-150 hover:text-[#1d1d1f] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0071e3] dark:text-[#cccccc] dark:hover:text-[#ffffff] dark:focus-visible:outline-[#2997ff]"
                 >
                   <svg
                     className="size-4 group-aria-pressed:hidden"
@@ -186,7 +191,7 @@ export default function Login() {
               id="login-card-submit"
               disabled={busy}
               aria-busy={busy ? "true" : undefined}
-              className="group mt-2 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white shadow-xs transition-colors duration-150 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-50"
+              className="group mt-2 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0066cc] px-4 text-[17px] font-medium text-[#ffffff] shadow-xs transition-colors duration-150 hover:bg-[#0071e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#0066cc] dark:text-[#ffffff] dark:hover:bg-[#2997ff] dark:focus-visible:outline-[#2997ff]"
             >
               <svg
                 className="hidden size-4 animate-spin group-aria-busy:block motion-reduce:animate-none"
@@ -206,11 +211,11 @@ export default function Login() {
             </button>
           </form>
         </div>
-        <p className="mt-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="mt-6 text-center text-[14px] text-[#7a7a7a] dark:text-[#cccccc]">
           New to Sweety?{" "}
           <Link
             to={"/Auth/Signup"}
-            className="rounded-sm font-medium text-zinc-950 underline decoration-zinc-950/30 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:text-zinc-50 dark:decoration-zinc-50/30 dark:focus-visible:outline-zinc-50"
+            className="rounded-sm font-medium text-[#0066cc] underline decoration-[#0066cc]/30 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:text-[#2997ff] dark:decoration-[#2997ff]/30 dark:focus-visible:outline-[#2997ff]"
           >
             Create an account
           </Link>

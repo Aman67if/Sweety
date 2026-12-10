@@ -1,5 +1,6 @@
 import { Client } from "pg";
 import dotenv from "dotenv";
+import bcrypt from "bcrypt";
 dotenv.config();
 
 const configDB = {
@@ -10,6 +11,15 @@ const configDB = {
 };
 
 const DBName = process.env.DB_NAME;
+
+const now = new Date();
+const end = new Date(
+  Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+);
+
+const start = new Date(
+  Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - 1, 1),
+);
 
 const slots = ["morning", "after_breakfast", "after_lunch", "after_dinner"];
 
@@ -72,11 +82,13 @@ async function seed() {
     await MyDb.query(createReadings);
     console.log("Tables created successfully");
 
+    const hashedPassword = await bcrypt.hash("temp123", 10);
+
     await MyDb.query(
       `INSERT INTO users (name, email, password)
        VALUES ($1, $2, $3)
-       ON CONFLICT (email) DO NOTHING`,
-      ["Temp User", "temp@example.com", "temp123"],
+       ON CONFLICT (email) DO UPDATE SET password = EXCLUDED.password`,
+      ["Temp User", "temp@example.com", hashedPassword],
     );
 
     const userRes = await MyDb.query("SELECT id FROM users WHERE email = $1", [
@@ -86,17 +98,15 @@ async function seed() {
 
     await MyDb.query("DELETE FROM readings WHERE user_id = $1", [userId]);
 
-    const start = new Date(Date.UTC(2026, 8, 1));
-    const end = new Date(Date.UTC(2026, 9, 15));
     let count = 0;
-
     for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
       const dateStr = d.toISOString().slice(0, 10);
 
       for (const slot of slots) {
         if (Math.random() < 0.2) continue;
 
-        const value = slot === "morning" ? randomBetween(80, 125) : randomBetween(110, 190);
+        const value =
+          slot === "morning" ? randomBetween(80, 125) : randomBetween(110, 190);
 
         await MyDb.query(
           `INSERT INTO readings (user_id, reading_date, slot, value)
